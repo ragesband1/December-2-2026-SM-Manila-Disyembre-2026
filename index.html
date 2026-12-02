@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SM Manila • Disyembre 2026</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+body{background:#0b0b14;color:#e8e8f0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.glow{background:radial-gradient(60% 60% at 50% 0%,#7c1d3a66,transparent)}
+.cal{overflow-x:auto}.cal>div{min-width:560px}
+</style>
+</head>
+<body>
+<nav class="sticky top-0 z-20 bg-[#0b0b14]/90 backdrop-blur border-b border-white/10">
+  <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+    <a href="#top" class="font-bold">🎄 SM Manila • Dec 2026</a>
+    <button id="burger" class="md:hidden px-2 py-1 border border-white/20 rounded" aria-label="Menu">☰</button>
+    <div class="hidden md:flex gap-6 text-sm"><a href="#cal" class="hover:text-pink-400">Kalendaryo</a><a href="#cin" class="hover:text-pink-400">Cinema 1–6</a><a href="#plan" class="hover:text-pink-400">My Plan</a></div>
+  </div>
+  <div id="mlinks" class="hidden px-4 pb-3 flex-col gap-2 text-sm"><a href="#cal">Kalendaryo</a><a href="#cin">Cinema 1–6</a><a href="#plan">My Plan</a></div>
+</nav>
+
+<header id="top" class="glow text-center px-4 py-14">
+  <p class="text-pink-400 text-sm tracking-widest">SM CITY MANILA • DECEMBER 1–31, 2026</p>
+  <h1 class="text-4xl md:text-6xl font-extrabold mt-3">Buong Disyembre sa Sinema</h1>
+  <p class="mt-4 text-white/70 max-w-xl mx-auto">Mga petsa ng pagpapalabas hanggang Dec 31, at ang Cinema 1–6 ngayon. I-tap ang oras para idagdag sa plan mo.</p>
+  <a href="#cal" class="inline-block mt-6 bg-pink-600 hover:bg-pink-500 px-6 py-3 rounded-full font-semibold">Tingnan ang Kalendaryo ▶</a>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 pb-20">
+  <section id="cal">
+    <h2 class="text-2xl font-bold mb-3">Kalendaryo ng Pagpapalabas</h2>
+    <div class="cal"><div>
+      <div class="grid grid-cols-7 text-center text-xs text-white/50 mb-1"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div id="days" class="grid grid-cols-7 gap-1"></div>
+    </div></div>
+    <div id="panel" class="mt-4 rounded-xl bg-white/5 border border-white/10 p-4"></div>
+  </section>
+
+  <section id="cin" class="mt-12">
+    <h2 class="text-2xl font-bold mb-1">Cinema 1–6 • Ngayon (Wed, Dec 2)</h2>
+    <p class="text-sm text-white/60 mb-4">Ito lang ang araw na may kumpirmadong oras sa ClickTheCity. Ang ibang araw ay lalabas pa.</p>
+    <div id="cinemas" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </section>
+
+  <section id="plan" class="mt-12">
+    <h2 class="text-2xl font-bold mb-3">My Plan</h2>
+    <div class="flex flex-wrap items-center gap-4 mb-3 text-sm">
+      <label class="flex items-center gap-2">Buffer: <input id="buf" type="number" min="0" max="120" step="5" value="20" class="w-20 bg-white/10 rounded px-2 py-1"> min</label>
+      <label class="flex items-center gap-2"><input id="snd" type="checkbox" checked> Sound</label>
+      <button id="speak" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full">🔊 Basahin</button>
+      <button id="clr" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full">Burahin lahat</button>
+    </div>
+    <div id="planbox" class="rounded-xl bg-white/5 border border-white/10 p-4"></div>
+  </section>
+  <p class="text-xs text-white/50 mt-8">Mga source: ClickTheCity (SM Manila), MEGA, Philstar, GMA, Rolling Stone PH. Maaaring magbago ang petsa at oras, kaya i-check ulit bago pumunta.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const REL={
+2:[["Apol of My Ai","PG • 1h 33m • lokal"],["I Play Rocky","PG • 2h 07m"],["Above the Below","Idris Elba survival thriller"],["Violent Night 2","R-16 • 1h 50m"],["Ebenezer","PG • 1h 55m"],["Cursed Meme","R-16 • 1h 42m"],["Rascal Does Not Dream of a Dear Friend","Anime • sa listing ng ClickTheCity"]],
+5:[["Puella Magi Madoka Magica the Movie","Anime • sa listing ng ClickTheCity"]],
+16:[["Dune: Part Three","Pagtatapos ng trilogy"],["Avengers: Doomsday","Marvel"]],
+19:[["MMFF Parade of Stars","Event, hindi pelikula"]],
+25:[["MMFF 2026 (8 pelikula)","Hanggang Jan 7, 2027 • ticket cap ₱299"]],
+27:[["Gabi ng Parangal","MMFF awards night"]]
+};
+const MMFF=["The Greatest Showdown","Haunted Carnival","Amir","2nd Miracle in Cell No. 7","Los Salvajes Bravos","Little Hope","Seeds of Peace: The Life of Fr. Rhoel D. Gallardo","A Perfect Marriage"];
+const NOTE={
+2:"Bagong labas ngayon. Ang Hexed at The Hunger Games: Sunrise on the Reaping ay palabas na rin sa SM Manila.",
+16:"Dalawang malalaking pelikula sa iisang araw. Mula Dec 25, sa IMAX, 4DX at ScreenX na lang sila habang MMFF. Tingnan kung may ganoon sa SM Manila.",
+25:"Ang mga pelikula: "+MMFF.join(", ")+".",
+19:"Ang Parade of Stars ay gaganapin ngayon, ayon sa GMA."
+};
+const TODAY=2;
+const FILMS={"Apol of My Ai":93,"Cursed Meme":102,"I Play Rocky":127,"Violent Night 2":110,"Ebenezer":115,"Hexed":103,"The Hunger Games: Sunrise on the Reaping":158};
+const CIN={
+1:[["Apol of My Ai",["1:00 PM","5:30 PM"]],["Hexed",["3:15 PM","7:45 PM"]]],
+2:[["The Hunger Games: Sunrise on the Reaping",["1:00 PM","4:15 PM","7:30 PM"]]],
+3:[["I Play Rocky",["12:00 PM","5:15 PM"]],["Ebenezer",["2:45 PM","8:00 PM"]]],
+4:[["Hexed",["12:45 PM","5:30 PM"]],["Cursed Meme",["3:00 PM","7:45 PM"]]],
+5:[["Violent Night 2",["1:45 PM","4:30 PM","7:15 PM"]]],
+6:[]
+};
+const toM=t=>{let[m,p]=t.split(" ");let[h,i]=m.split(":").map(Number);if(h===12)h=0;if(p==="PM")h+=12;return h*60+i};
+const fmt=m=>{let h=Math.floor(m/60),p=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+p};
+const dur=m=>Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m";
+let ctx;
+function beep(f=660){if(!$("snd").checked)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.12)}catch(e){}}
+
+let selDay=TODAY;
+function renderDays(){
+  let h='<span></span><span></span>';
+  for(let d=1;d<=31;d++){
+    const r=REL[d],past=d<TODAY,on=d===selDay;
+    h+=`<button data-d="${d}" class="min-h-[64px] rounded-lg p-1 text-left border text-xs ${on?"border-pink-500 bg-pink-500/20":"border-white/10 bg-white/5 hover:bg-white/10"} ${past?"opacity-40":""}">
+      <div class="font-semibold ${d===TODAY?"text-pink-400":""}">${d}${d===TODAY?" •":""}</div>
+      ${r?`<div class="text-[10px] leading-tight text-white/70 mt-1">${r.length>1?r.length+" labas":r[0][0].slice(0,16)}</div>`:""}</button>`;
+  }
+  $("days").innerHTML=h;
+}
+function renderPanel(){
+  const r=REL[selDay],wd=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][(selDay+1)%7];
+  let h=`<div class="font-bold text-lg">${wd}, Dec ${selDay}${selDay===TODAY?" (ngayon)":""}</div>`;
+  if(r)h+=r.map(x=>`<div class="py-1"><span class="font-medium">${x[0]}</span> <span class="text-sm text-white/60">• ${x[1]}</span></div>`).join("");
+  else h+=`<div class="text-white/60 mt-1">Walang bagong pelikulang naka-schedule sa araw na ito sa mga source na nakita ko.</div>`;
+  if(NOTE[selDay])h+=`<div class="text-sm text-white/70 mt-2">${NOTE[selDay]}</div>`;
+  if(selDay!==TODAY)h+=`<div class="text-xs text-amber-300/80 mt-3">Wala pang nakalistang oras ng Cinema 1–6 para sa petsang ito. Karaniwang inilalabas ang schedule ilang araw bago.</div>`;
+  $("panel").innerHTML=h;
+}
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;selDay=+b.dataset.d;beep(520);renderDays();renderPanel()});
+
+const plan=[];
+function renderCin(){
+  $("cinemas").innerHTML=Object.entries(CIN).map(([c,fs])=>`<div class="rounded-xl bg-white/5 border border-white/10 p-3">
+    <div class="font-bold mb-2">Cinema ${c}</div>
+    ${fs.length?fs.map(([n,ts])=>`<div class="mb-2"><div class="text-sm">${n} <span class="text-white/50">(${dur(FILMS[n])})</span></div>
+      <div class="flex flex-wrap gap-1 mt-1">${ts.map(t=>`<button data-n="${n}" data-c="${c}" data-t="${t}" class="chip text-xs px-2 py-1 rounded-full border ${plan.some(p=>p.n===n&&p.c==c&&p.t===t)?"bg-pink-600 border-pink-500":"border-white/20 hover:bg-white/10"}">${t}</button>`).join("")}</div></div>`).join(""):`<div class="text-sm text-white/50">Walang nakalistang palabas sa ClickTheCity ngayon.</div>`}
+  </div>`).join("");
+}
+$("cinemas").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;
+  const {n,c,t}=b.dataset,i=plan.findIndex(p=>p.n===n&&p.c===c&&p.t===t);
+  if(i>=0){plan.splice(i,1);beep(330)}else{plan.push({n,c,t});beep(880)}
+  renderCin();renderPlan()});
+let txt="";
+function renderPlan(){
+  const buf=Math.max(0,+$("buf").value||0);
+  if(!plan.length){$("planbox").innerHTML='<div class="text-white/60">Wala pa. Mag-tap ng oras sa Cinema 1–6 sa itaas.</div>';txt="Wala ka pang napiling pelikula.";return}
+  const s=plan.map(p=>({...p,st:toM(p.t),d:FILMS[p.n]})).sort((a,b)=>a.st-b.st);
+  let bad=0,total=0,lines=[];
+  const rows=s.map((p,i)=>{p.en=p.st+p.d;total+=p.d;let w="";
+    if(i>0){const gap=p.st-s[i-1].en;if(gap<buf){bad++;w=`<div class="text-xs text-red-300">⚠ ${gap<0?"Nagpapatong sa nakaraan":"Kulang ang buffer ("+gap+" min lang)"}</div>`}else w=`<div class="text-xs text-emerald-300">Pahinga: ${dur(gap)}</div>`}
+    lines.push(p.n+" sa Cinema "+p.c+" ng "+p.t);
+    return `<div class="py-2 border-b border-white/10 last:border-0">${w}<div class="flex flex-wrap justify-between gap-2"><span class="font-medium">${p.n}</span><span class="text-sm text-white/70">Cinema ${p.c} • ${fmt(p.st)} → ${fmt(p.en)}</span></div></div>`}).join("");
+  const span=s[s.length-1].en-s[0].st;
+  $("planbox").innerHTML=rows+`<div class="mt-3 text-2xl font-bold">${dur(total)} <span class="text-sm font-normal text-white/60">total panonood</span></div>
+    <div class="text-sm text-white/60">Mula ${fmt(s[0].st)} hanggang ${fmt(s[s.length-1].en)} (${dur(span)} kabuuan sa mall)</div>
+    <div class="mt-2 text-sm ${bad?"text-red-300":"text-emerald-300"}">${bad?bad+" conflict. Palitan ang oras.":"Walang conflict ✓"}</div>`;
+  txt=(bad?"May conflict sa plan mo. ":"Pasok ang plan mo. ")+lines.join(", tapos ")+". Total na panonood: "+dur(total)+". Matatapos ka ng "+fmt(s[s.length-1].en)+".";
+}
+$("buf").addEventListener("input",renderPlan);
+$("clr").addEventListener("click",()=>{plan.length=0;beep(300);renderCin();renderPlan()});
+$("speak").addEventListener("click",()=>{beep(520);if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt),v=speechSynthesis.getVoices().find(v=>/fil|tl/i.test(v.lang));
+  if(v){u.voice=v;u.lang=v.lang}else u.lang="en-PH";speechSynthesis.speak(u)});
+$("burger").addEventListener("click",()=>{$("mlinks").classList.toggle("hidden");$("mlinks").classList.toggle("flex");beep(440)});
+plan.push({n:"Ebenezer",c:"3",t:"2:45 PM"},{n:"Violent Night 2",c:"5",t:"7:15 PM"});
+renderDays();renderPanel();renderCin();renderPlan();
+</script>
+</body>
+</html>
